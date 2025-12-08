@@ -1,0 +1,72 @@
+--- 
+title: Introduction to MDX 
+summary: MDX is a powerful tool that allows you to write JSX in your Markdown 
+image: /images/posts/Introduction-to-mdx.png 
+author: 'Arun Gurung' 
+publishedAt: '2025-12-7' 
+---
+
+## Introduction to MDX
+
+MDX is a popular React library used for building design systems. It's a
+utility-first CSS framework that allows developers to write concise and
+maintainable code. MDX is built on top of CSS variables and functions, allowing
+developers to customize and extend the library to suit their needs.
+
+# MDX's core features include:
+
+- A utility-first approach to CSS, allowing developers to write concise and
+  maintainable code.
+- A robust set of CSS variables and functions that can be customized and
+  extended to suit the needs of any project.
+- Support for CSS-in-JS, allowing developers to write CSS code that can be
+  executed on the client-side.
+- A set of pre-defined CSS classes that can be used to style HTML elements.
+- Support for custom themes and plugins.
+
+MDX is widely used in the React community, and is a popular choice for building
+design systems. It's a powerful tool that can help developers write more concise
+and maintainable code.
+
+## Features of using MDX
+
+MDX provides a lot of features that make it a powerful tool for building design
+systems. Some of the key features of using MDX include:
+
+### Customizable CSS variables
+
+MDX allows developers to customize the CSS variables used in the library. This can be
+done by creating a `tailwind.config.js` file in the root of the project, and
+exporting a `theme` object that defines the custom CSS variables.
+
+### Utility-first CSS
+MDX follows a utility-first approach to CSS, allowing developers to write
+concise and maintainable code. This means that instead of writing custom CSS
+classes for each HTML element, developers can use pre-defined CSS classes to
+style their elements.
+
+### CSS-in-JS support
+MDX supports CSS-in-JS, allowing developers to write CSS code that can be
+executed on the client-side. This means that developers can write CSS code that
+is scoped to a specific component, and can be dynamically updated based on user
+interactions. This can help improve the performance of web applications, as only the
+necessary CSS code is loaded and executed.  
+
+```jsx
+import React from 'react';
+import styled from 'styled-components';
+const Button = styled.button`
+  background-color: blue;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 5px;
+
+  &:hover {
+    background-color: darkblue;
+  }
+`;  
+const App = () => {
+  return <Button>Click me</Button>;
+};
+export default App;
+```
