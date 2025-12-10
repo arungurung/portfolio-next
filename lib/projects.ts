@@ -1,5 +1,4 @@
 import matter from 'gray-matter'
-import { unstable_cache } from 'next/cache'
 import { getMdxFileBySlug, getMdxFilesFromFolder } from './drive'
 
 export type Project = {
@@ -17,20 +16,7 @@ export type ProjectMetadata = {
   slug: string
 }
 
-const getCachedProject = unstable_cache(
-  async (slug: string) => {
-    return fetchProjectBySlugFromDrive(slug)
-  },
-  ['project-by-slug'],
-  {
-    revalidate: 3600,
-    tags: ['projects']
-  }
-)
-
-async function fetchProjectBySlugFromDrive(
-  slug: string
-): Promise<Project | null> {
+export async function getProjectBySlug(slug: string): Promise<Project | null> {
   try {
     const file = await getMdxFileBySlug('projects', slug)
 
@@ -50,22 +36,7 @@ async function fetchProjectBySlugFromDrive(
   }
 }
 
-export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  return getCachedProject(slug)
-}
-
-const getCachedProjects = unstable_cache(
-  async (limit?: number) => {
-    return fetchProjectsFromDrive(limit)
-  },
-  ['projects-list'],
-  {
-    revalidate: 3600,
-    tags: ['projects']
-  }
-)
-
-async function fetchProjectsFromDrive(
+export async function getProjects(
   limit?: number
 ): Promise<ProjectMetadata[] | null> {
   try {
@@ -90,12 +61,6 @@ async function fetchProjectsFromDrive(
     console.error('Error fetching projects from Drive:', error)
     return null
   }
-}
-
-export async function getProjects(
-  limit?: number
-): Promise<ProjectMetadata[] | null> {
-  return getCachedProjects(limit)
 }
 
 export function getProjectMetadata(fileContent: string): ProjectMetadata {

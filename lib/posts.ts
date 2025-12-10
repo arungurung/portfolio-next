@@ -1,5 +1,4 @@
 import matter from 'gray-matter'
-import { unstable_cache } from 'next/cache'
 import { getMdxFileBySlug, getMdxFilesFromFolder } from './drive'
 
 export type Post = {
@@ -16,19 +15,7 @@ export type PostMetadata = {
   slug: string
 }
 
-// Cache individual post fetches for 1 hour
-const getCachedPost = unstable_cache(
-  async (slug: string) => {
-    return fetchPostBySlugFromDrive(slug)
-  },
-  ['post-by-slug'],
-  {
-    revalidate: 3600,
-    tags: ['posts']
-  }
-)
-
-async function fetchPostBySlugFromDrive(slug: string): Promise<Post | null> {
+export async function getPostBySlug(slug: string): Promise<Post | null> {
   try {
     const file = await getMdxFileBySlug('posts', slug)
 
@@ -48,24 +35,7 @@ async function fetchPostBySlugFromDrive(slug: string): Promise<Post | null> {
   }
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  return getCachedPost(slug)
-}
-
-const getCachedPosts = unstable_cache(
-  async (limit?: number) => {
-    return fetchPostsFromDrive(limit)
-  },
-  ['posts-list'],
-  {
-    revalidate: 3600,
-    tags: ['posts']
-  }
-)
-
-async function fetchPostsFromDrive(
-  limit?: number
-): Promise<PostMetadata[] | null> {
+export async function getPosts(limit?: number): Promise<PostMetadata[] | null> {
   try {
     const files = await getMdxFilesFromFolder('posts')
 
@@ -86,10 +56,6 @@ async function fetchPostsFromDrive(
     console.error('Error fetching posts from Drive:', error)
     return null
   }
-}
-
-export async function getPosts(limit?: number): Promise<PostMetadata[] | null> {
-  return getCachedPosts(limit)
 }
 
 export function getPostMetadata(fileContent: string): PostMetadata {

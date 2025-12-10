@@ -1,9 +1,15 @@
+'use client'
+
+import { useSuspenseQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { getPosts } from '@/lib/posts'
+import type { ProjectMetadata } from '@/lib/projects'
+import { contentOptions } from '@/lib/queries'
 import Posts from './posts'
 
-const RecentPosts = async () => {
-  const posts = await getPosts(4)
+const RecentPosts = () => {
+  const { data: posts } = useSuspenseQuery(
+    contentOptions<ProjectMetadata>(`/api/posts`, 3)
+  )
 
   return (
     <section className='pb-24'>

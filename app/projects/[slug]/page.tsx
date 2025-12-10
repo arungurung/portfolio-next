@@ -3,15 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import MDXContent from '@/components/mdx-content'
-import { getProjectBySlug, getProjects } from '@/lib/projects'
+import { getProjectBySlug } from '@/lib/projects'
 import { formatDate } from '@/lib/utils'
-
-export async function generateStaticParams() {
-  const projects = await getProjects()
-  return projects.map(project => ({
-    slug: project.slug
-  }))
-}
 
 const ProjectPage = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params

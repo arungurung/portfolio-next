@@ -1,3 +1,5 @@
+'use server'
+
 import { type drive_v3, google } from 'googleapis'
 
 const SCOPES = [

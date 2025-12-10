@@ -1,23 +1,21 @@
-import Projects from '@/components/projects'
-import { getProjects } from '@/lib/projects'
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import ProjectsPage from '@/components/projects-page'
+import { getQueryClient } from '@/lib/get-query-client'
+import type { ProjectMetadata } from '@/lib/projects'
+import { contentOptions } from '@/lib/queries'
 
-const ProjectsPage = async () => {
-  const projects = await getProjects()
+const Page = async () => {
+  const queryClient = getQueryClient()
+
+  await queryClient.prefetchQuery(
+    contentOptions<ProjectMetadata>(`/api/projects`)
+  )
 
   return (
-    <section className='pt-40 pb-24'>
-      <div className='container max-w-3xl'>
-        <h1 className='title mb-12'>Projects</h1>
-
-        {projects && projects.length > 0 && <Projects projects={projects} />}
-        {(!projects || projects.length === 0) && (
-          <p className='text-muted-foreground text-center'>
-            No projects found.
-          </p>
-        )}
-      </div>
-    </section>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <ProjectsPage />
+    </HydrationBoundary>
   )
 }
 
-export default ProjectsPage
+export default Page

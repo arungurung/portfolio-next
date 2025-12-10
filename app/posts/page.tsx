@@ -1,18 +1,19 @@
-import PostsWithSearch from '@/components/posts-with-search'
-import { getPosts } from '@/lib/posts'
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import PostsPage from '@/components/posts-page'
+import { getQueryClient } from '@/lib/get-query-client'
+import type { PostMetadata } from '@/lib/posts'
+import { contentOptions } from '@/lib/queries'
 
-const PostsPage = async () => {
-  const posts = await getPosts()
+const Page = async () => {
+  const queryClient = getQueryClient()
+
+  await queryClient.prefetchQuery(contentOptions<PostMetadata>(`/api/posts`))
 
   return (
-    <section className='pt-40 pb-24'>
-      <div className='container max-w-3xl'>
-        <h1 className='title mb-12'>Posts</h1>
-
-        <PostsWithSearch posts={posts} />
-      </div>
-    </section>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <PostsPage />
+    </HydrationBoundary>
   )
 }
 
-export default PostsPage
+export default Page
