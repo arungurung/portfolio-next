@@ -3,7 +3,7 @@ import authorImage from '@/public/images/authors/arun.jpg'
 
 const Intro = () => {
   return (
-    <section className='flex flex-col-reverse items-start gap-x-10 gap-y-4'>
+    <section className='flex flex-col-reverse items-start gap-x-10 gap-y-4 pb-24 md:flex-row'>
       <div className='mt-2 flex-1 md:mt-0'>
         <h1 className='title no-underline'>Hey, I&#39;m Arun.</h1>
         <p className='text-muted-foreground mt-3 font-light'>

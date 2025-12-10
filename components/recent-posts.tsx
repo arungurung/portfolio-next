@@ -9,7 +9,12 @@ const RecentPosts = async () => {
     <section className='pb-24'>
       <div>
         <h2 className='title mb-12'>Recent Posts</h2>
-        <Posts posts={posts} />
+        {posts && posts.length > 0 && <Posts posts={posts} />}
+        {((posts && posts.length === 0) || !posts) && (
+          <p className='text-muted-foreground mt-8 text-sm font-light'>
+            No posts found
+          </p>
+        )}
 
         <Link
           href={'/posts'}

@@ -8,8 +8,10 @@ const RecentProjects = async () => {
   return (
     <section className='pb-24'>
       <h2 className='title mb-12'>Recent Projects</h2>
-      <Projects projects={projects} />
-
+      {projects && projects.length > 0 && <Projects projects={projects} />}
+      {!projects || projects.length === 0 ? (
+        <p className='text-muted-foreground text-center'>No projects found.</p>
+      ) : null}
       <Link
         href='/projects'
         className='text-muted-foreground mt-8 inline-flex items-center text-sm font-medium underline'

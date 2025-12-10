@@ -1,8 +1,6 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import matter from 'gray-matter'
-
-const rootDirectory = path.join(process.cwd(), 'content', 'posts')
+import { unstable_cache } from 'next/cache'
+import { getMdxFileBySlug, getMdxFilesFromFolder } from './drive'
 
 export type Post = {
   metadata: PostMetadata
@@ -18,44 +16,88 @@ export type PostMetadata = {
   slug: string
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  try {
-    const filePath = path.join(rootDirectory, `${slug}.mdx`)
-    const fileContents = fs.readFileSync(filePath, { encoding: 'utf-8' })
+// Cache individual post fetches for 1 hour
+const getCachedPost = unstable_cache(
+  async (slug: string) => {
+    return fetchPostBySlugFromDrive(slug)
+  },
+  ['post-by-slug'],
+  {
+    revalidate: 3600,
+    tags: ['posts']
+  }
+)
 
-    const { data, content } = matter(fileContents)
+async function fetchPostBySlugFromDrive(slug: string): Promise<Post | null> {
+  try {
+    const file = await getMdxFileBySlug('posts', slug)
+
+    if (!file) {
+      return null
+    }
+
+    const { data, content } = matter(file.content)
 
     return {
       metadata: { ...data, slug },
       content
     }
   } catch (error) {
-    console.error(error)
+    console.error(`Error fetching post by slug "${slug}":`, error)
     return null
   }
 }
 
-export async function getPosts(limit?: number): Promise<PostMetadata[]> {
-  const files = fs.readdirSync(rootDirectory)
-
-  const posts = files
-    .map(file => getPostMetadata(file))
-    .sort((a, b) => {
-      if (new Date(a.publishedAt ?? '') < new Date(b.publishedAt ?? '')) {
-        return 1
-      } else {
-        return -1
-      }
-    })
-
-  return limit ? posts.slice(0, limit) : posts
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  return getCachedPost(slug)
 }
 
-export function getPostMetadata(fileName: string): PostMetadata {
-  const slug = fileName.replace(/\.mdx$/, '')
-  const filePath = path.join(rootDirectory, fileName)
-  const fileContent = fs.readFileSync(filePath, { encoding: 'utf-8' })
-  const { data } = matter(fileContent)
+const getCachedPosts = unstable_cache(
+  async (limit?: number) => {
+    return fetchPostsFromDrive(limit)
+  },
+  ['posts-list'],
+  {
+    revalidate: 3600,
+    tags: ['posts']
+  }
+)
 
-  return { ...data, slug }
+async function fetchPostsFromDrive(
+  limit?: number
+): Promise<PostMetadata[] | null> {
+  try {
+    const files = await getMdxFilesFromFolder('posts')
+
+    if (!files) {
+      return null
+    }
+
+    const posts = files
+      .map(file => getPostMetadata(file.content))
+      .sort((a, b) => {
+        const dateA = new Date(a.publishedAt ?? 0).getTime()
+        const dateB = new Date(b.publishedAt ?? 0).getTime()
+        return dateB - dateA
+      })
+
+    return limit ? posts.slice(0, limit) : posts
+  } catch (error) {
+    console.error('Error fetching posts from Drive:', error)
+    return null
+  }
+}
+
+export async function getPosts(limit?: number): Promise<PostMetadata[] | null> {
+  return getCachedPosts(limit)
+}
+
+export function getPostMetadata(fileContent: string): PostMetadata {
+  const { data } = matter(fileContent)
+  const { title } = data
+
+  return {
+    ...data,
+    slug: title?.toLowerCase().replace(/\s+/g, '-') ?? 'untitled'
+  }
 }

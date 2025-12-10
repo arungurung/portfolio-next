@@ -9,7 +9,12 @@ const ProjectsPage = async () => {
       <div className='container max-w-3xl'>
         <h1 className='title mb-12'>Projects</h1>
 
-        <Projects projects={projects} />
+        {projects && projects.length > 0 && <Projects projects={projects} />}
+        {(!projects || projects.length === 0) && (
+          <p className='text-muted-foreground text-center'>
+            No projects found.
+          </p>
+        )}
       </div>
     </section>
   )
